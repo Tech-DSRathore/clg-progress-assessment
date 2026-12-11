@@ -2,11 +2,14 @@ import "dotenv/config";
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
+import authRoutes from "./routes/auth.js";        // ← NEW line 1
 
 const app = express();
 
 app.use(cors({ origin: "http://localhost:3000" }));
 app.use(express.json());
+
+app.use("/api/auth", authRoutes);                 // ← NEW line 2
 
 app.get("/api/health", (req, res) => {
   res.json({
