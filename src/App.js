@@ -1,9 +1,59 @@
-import './App.css';
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import RoleRoute from "./components/RoleRoute";
+import Layout from "./components/Layout";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import ComingSoon from "./pages/ComingSoon";
+import { MENU } from "./menu";
+import "./App.css";
+
+// "/" sends each user to their own home: /admin, /hod, /faculty or /student
+function HomeRedirect() {
+  const { user, loading } = useAuth();
+  if (loading) return <p className="center">Loading...</p>;
+  if (!user) return <Navigate to="/login" replace />;
+  return <Navigate to={`/${user.role}`} replace />;
+}
+
+// Built pages go here. Format:  "/path": <Component />
+// Example (later):  "/admin/users": <Users />,
+const PAGES = {};
+
+// Turn the MENU into routes, each locked to its role
+const roleRoutes = Object.entries(MENU).flatMap(([role, items]) =>
+  items.map((item) => (
+    <Route
+      key={item.path}
+      path={item.path}
+      element={
+        <RoleRoute roles={[role]}>
+          {PAGES[item.path] || <ComingSoon title={item.label} />}
+        </RoleRoute>
+      }
+    />
+  ))
+);
 
 function App() {
   return (
-    <div>
-    </div>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/" element={<HomeRedirect />} />
+
+          {/* Everything inside needs login and shows the sidebar */}
+          <Route element={<RoleRoute><Layout /></RoleRoute>}>
+            {roleRoutes}
+            <Route path="/calendar" element={<ComingSoon title="Calendar" />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
