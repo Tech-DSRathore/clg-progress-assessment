@@ -14,6 +14,7 @@ const userSchema = new mongoose.Schema(
     department: { type: mongoose.Schema.Types.ObjectId, ref: "Department", default: null },
     admissionYear: { type: Number, default: null }, // students only
     children: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }], // parents only
+    pidSeen: { type: Boolean, default: false }, // has the user seen the welcome popup?
   },
   { timestamps: true }
 );

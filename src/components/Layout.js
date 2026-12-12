@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { MENU } from "../menu";
+import WelcomePid from "./WelcomePid";
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -34,6 +35,7 @@ export default function Layout() {
           <Outlet />
         </main>
       </div>
+            {!user.pidSeen && <WelcomePid />}
     </div>
   );
 }
