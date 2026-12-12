@@ -5,6 +5,7 @@ import cors from "cors";
 import authRoutes from "./routes/auth.js";
 import adminRoutes from "./routes/admin.js";
 import departmentRoutes from "./routes/departments.js";
+import hodApplicationRoutes from "./routes/hodApplications.js";
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/departments", departmentRoutes);
+app.use("/api/hod-applications", hodApplicationRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({

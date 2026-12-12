@@ -114,3 +114,7 @@ button.danger { background: #dc2626; }
 .mono { font-family: monospace; letter-spacing: 1px; }
 .table-wrap { overflow-x: auto; }
 .table-wrap table { min-width: 1000px; }
+
+/* ----- change password ----- */
+.section-gap { margin-top: 16px; }
+.card-title { margin: 0 0 4px; font-size: 1.1rem; }

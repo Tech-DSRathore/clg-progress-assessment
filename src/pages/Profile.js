@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api";
+import ChangePassword from "../components/ChangePassword";
 
 export default function Profile() {
   const [profile, setProfile] = useState(null);
@@ -73,6 +74,9 @@ export default function Profile() {
           </>
         )}
       </div>
+
+      {/* Change password form */}
+      <ChangePassword />
     </div>
   );
 }

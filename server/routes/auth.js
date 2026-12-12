@@ -176,4 +176,29 @@ router.patch("/pid-seen", protect, async (req, res) => {
   res.json({ message: "OK" });
 });
 
+// PATCH /api/auth/change-password   body: { currentPassword, newPassword }
+router.patch("/change-password", protect, async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ message: "Enter your current and new password" });
+  }
+  if (newPassword.length < 6) {
+    return res.status(400).json({ message: "New password must be at least 6 characters" });
+  }
+  if (currentPassword === newPassword) {
+    return res.status(400).json({ message: "New password must be different from the current one" });
+  }
+
+  // Load the user WITH the password (it's hidden by default)
+  const user = await User.findById(req.user._id).select("+password");
+  if (!(await bcrypt.compare(currentPassword, user.password))) {
+    return res.status(400).json({ message: "Current password is wrong" });
+  }
+
+  user.password = await bcrypt.hash(newPassword, 10);
+  await user.save();
+  res.json({ message: "Password changed successfully" });
+});
+
 export default router;
