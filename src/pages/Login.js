@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const TYPES = [
@@ -46,7 +46,6 @@ export default function Login() {
         <h1>College Progress</h1>
         <p className="muted">Log in to continue</p>
 
-        {/* Step 1: who are you? */}
         <div className="tabs">
           {TYPES.map((t) => (
             <button
@@ -63,7 +62,6 @@ export default function Login() {
           <p className="muted note">Faculty, HOD and Admin log in here</p>
         )}
 
-        {/* Step 2: PID or email? */}
         <div className="radio-row">
           <label>
             <input type="radio" checked={method === "id"} onChange={() => changeMethod("id")} />
@@ -71,18 +69,17 @@ export default function Login() {
           </label>
           <label>
             <input type="radio" checked={method === "email"} onChange={() => changeMethod("email")} />
-            Login by Email
+            Login by College Email
           </label>
         </div>
 
-        {/* Step 3: credentials */}
-        <label>{method === "id" ? "PID" : "Email"}</label>
+        <label>{method === "id" ? "PID" : "College email"}</label>
         <input
           type={method === "email" ? "email" : "text"}
           inputMode={method === "id" ? "numeric" : undefined}
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
-          placeholder={method === "id" ? "Enter your PID (e.g. 240001)" : "name@example.com"}
+          placeholder={method === "id" ? "Enter your PID (e.g. 260001)" : "yourname@test.com"}
           required
         />
 
@@ -93,9 +90,12 @@ export default function Login() {
         <button disabled={busy}>{busy ? "Logging in..." : "Login"}</button>
 
         <p className="muted note">
-          Don't know your PID? Log in with your email, and you'll find your PID on your Profile page.
+          Your PID and college email are shown after sign up and on your Profile page.
         </p>
-        <p className="muted note">Don't have an account? Contact the college admin.</p>
+
+        <div className="auth-switch">
+          New student or teacher? <Link to="/signup">Sign up with your secret code</Link>
+        </div>
       </form>
     </div>
   );

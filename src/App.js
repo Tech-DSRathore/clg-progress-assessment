@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import RoleRoute from "./components/RoleRoute";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
+import Signup from "./pages/Signup";
 import ComingSoon from "./pages/ComingSoon";
 import Profile from "./pages/Profile";
 import Users from "./pages/admin/Users";
@@ -47,6 +48,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
           <Route path="/" element={<HomeRedirect />} />
 
           {/* Everything inside needs login and shows the sidebar */}

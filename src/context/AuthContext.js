@@ -29,6 +29,14 @@ export function AuthProvider({ children }) {
     return res.data.user;
   }
 
+  // data = { fullName, fatherName, motherName, phone, personalEmail, password, secretCode }
+  async function register(data) {
+    const res = await api.post("/auth/register", data);
+    localStorage.setItem("token", res.data.token); // logged in straight away
+    setUser(res.data.user);
+    return res.data.user;
+  }
+
   function logout() {
     localStorage.removeItem("token");
     setUser(null);
@@ -41,7 +49,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, markPidSeen }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, markPidSeen }}>
       {children}
     </AuthContext.Provider>
   );

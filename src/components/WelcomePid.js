@@ -17,14 +17,14 @@ export default function WelcomePid() {
     try {
       await markPidSeen();
     } catch {
-      setClosing(false); // keep the popup open if saving failed
+      setClosing(false);
     }
   }
 
   return (
     <div className="modal-overlay">
       <div className="modal">
-        <h2>🎉 Welcome to College Progress, {user.name}!</h2>
+        <h2> Welcome to College Progress, {user.name}!</h2>
 
         <p className="muted">Your PID is:</p>
         <div className="pid-row">
@@ -32,9 +32,12 @@ export default function WelcomePid() {
           <button className="small" onClick={copyPid}>{copied ? "Copied ✓" : "Copy"}</button>
         </div>
 
+        <p className="muted">Your college email is:</p>
+        <p className="college-email">{user.email}</p>
+
         <p>
-          Next time, you can log in with this <b>PID</b> or your <b>email</b>.
-          You can always find it again on your <b>My Profile</b> page.
+          Next time, log in with your <b>PID</b> or your <b>college email</b> and your password.
+          You can always find both on your <b>My Profile</b> page.
         </p>
 
         <div className="modal-actions">
