@@ -7,6 +7,7 @@ import adminRoutes from "./routes/admin.js";
 import departmentRoutes from "./routes/departments.js";
 import hodApplicationRoutes from "./routes/hodApplications.js";
 import classRoutes from "./routes/classes.js";
+import subjectRoutes from "./routes/subjects.js";
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/departments", departmentRoutes);
 app.use("/api/hod-applications", hodApplicationRoutes);
 app.use("/api/classes", classRoutes);
+app.use("/api/subjects", subjectRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({
