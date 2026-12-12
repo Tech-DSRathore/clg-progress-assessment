@@ -21,6 +21,7 @@ import AssignFaculty from "./pages/hod/AssignFaculty";
 import FacultyHome from "./pages/faculty/FacultyHome";
 import FacultyTasks from "./pages/hod/FacultyTasks";
 import MyTasks from "./pages/faculty/MyTasks";
+import { DialogProvider } from "./context/DialogContext";
 
 // "/" sends each user to their own home: /admin, /hod, /faculty, /student, /parent
 function HomeRedirect() {
@@ -65,22 +66,24 @@ const roleRoutes = Object.entries(MENU).flatMap(([role, items]) =>
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/" element={<HomeRedirect />} />
+      <DialogProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/" element={<HomeRedirect />} />
 
-          {/* Everything inside needs login and shows the sidebar */}
-          <Route element={<RoleRoute><Layout /></RoleRoute>}>
-            {roleRoutes}
-            <Route path="/calendar" element={<ComingSoon title="Calendar" />} />
-            <Route path="/profile" element={<Profile />} />
-          </Route>
+            {/* Everything inside needs login and shows the sidebar */}
+            <Route element={<RoleRoute><Layout /></RoleRoute>}>
+              {roleRoutes}
+              <Route path="/calendar" element={<ComingSoon title="Calendar" />} />
+              <Route path="/profile" element={<Profile />} />
+            </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </DialogProvider>
     </AuthProvider>
   );
 }

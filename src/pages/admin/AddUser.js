@@ -1,5 +1,6 @@
- import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../../api";
+import { useDialog } from "../../context/DialogContext";
 
 const ROLE_OPTIONS = [
   { value: "student", label: "Student" },
@@ -19,13 +20,12 @@ const EMPTY = {
 };
 
 export default function AddUser() {
+  const dialog = useDialog();
   const [form, setForm] = useState(EMPTY);
   const [departments, setDepartments] = useState([]);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // Load departments for the dropdown
   useEffect(() => {
     api.get("/departments").then((res) => setDepartments(res.data)).catch(() => {});
   }, []);
@@ -35,7 +35,17 @@ export default function AddUser() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    setSuccess("");
+
+    // Extra check before creating an admin
+    if (form.role === "admin") {
+      const ok = await dialog.confirm({
+        title: "Create an ADMIN account?",
+        message: `${form.name} will have full control of the system.`,
+        confirmText: "Create admin",
+      });
+      if (!ok) return;
+    }
+
     setBusy(true);
     try {
       const body = {
@@ -44,9 +54,18 @@ export default function AddUser() {
         childIds: form.role === "parent" ? form.childIds.split(",") : [],
       };
       const res = await api.post("/admin/users", body);
-      setSuccess(`${res.data.message}. PID: ${res.data.loginId} — share this with the user.`);
-      // Clear the form but keep role and year, so adding many students is quick
+      const name = form.name;
       setForm({ ...EMPTY, role: form.role, admissionYear: form.admissionYear });
+
+      let emailNote = "";
+      if (res.data.emailSent === true) emailNote = " Login details were emailed to the user.";
+      if (res.data.emailSent === false) emailNote = " Share the PID and password with the user.";
+
+      await dialog.alert({
+        type: "success",
+        title: "Account created",
+        message: `${name}'s PID is ${res.data.loginId}.${emailNote}`,
+      });
     } catch (err) {
       setError(err.response?.data?.message || err.message);
     } finally {
@@ -71,7 +90,7 @@ export default function AddUser() {
         <label>Full name</label>
         <input value={form.name} onChange={update("name")} required />
 
-        <label>Email (Gmail)</label>
+        <label>Email</label>
         <input type="email" value={form.email} onChange={update("email")} required />
 
         <label>Initial password (min 6 characters)</label>
@@ -110,7 +129,6 @@ export default function AddUser() {
         <p className="muted note">The PID is generated automatically.</p>
 
         {error && <p className="error">{error}</p>}
-        {success && <p className="success">{success}</p>}
         <button disabled={busy}>{busy ? "Creating..." : "Create account"}</button>
       </form>
     </div>

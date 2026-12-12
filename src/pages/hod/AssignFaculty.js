@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import api from "../../api";
+import { useDialog } from "../../context/DialogContext";
 
 const EMPTY = { classRoom: "", subject: "", faculty: "" };
 
 export default function AssignFaculty() {
+  const dialog = useDialog();
   const [classes, setClasses] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [list, setList] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [reload, setReload] = useState(0);
 
   // Dropdown data (once)
@@ -44,24 +45,40 @@ export default function AssignFaculty() {
   async function assign(e) {
     e.preventDefault();
     setError("");
-    setMessage("");
+
+    // Replacing an existing teacher? Ask first.
+    const current = assignedMap.get(`${form.classRoom}|${form.subject}`);
+    if (current) {
+      const ok = await dialog.confirm({
+        type: "warning",
+        title: "Replace teacher?",
+        message: `${current} already teaches this subject to this class. Replace them?`,
+        confirmText: "Replace",
+      });
+      if (!ok) return;
+    }
+
     try {
       const res = await api.post("/teaching", form);
-      setMessage(res.data.message);
       setForm({ ...form, subject: "", faculty: "" }); // keep the class selected
       setReload((n) => n + 1);
+      await dialog.alert({ type: "success", message: res.data.message });
     } catch (err) {
       setError(err.response?.data?.message || err.message);
     }
   }
 
   async function remove(a) {
-    if (!window.confirm(`Remove ${a.faculty?.name} from ${a.subject?.code}?`)) return;
+    const ok = await dialog.confirm({
+      title: "Remove teacher?",
+      message: `${a.faculty?.name} will no longer teach ${a.subject?.code} to Sem ${a.classRoom?.semester} - ${a.classRoom?.division}.`,
+      confirmText: "Remove",
+    });
+    if (!ok) return;
+
     setError("");
-    setMessage("");
     try {
-      const res = await api.delete(`/teaching/${a._id}`);
-      setMessage(res.data.message);
+      await api.delete(`/teaching/${a._id}`);
       setReload((n) => n + 1);
     } catch (err) {
       setError(err.response?.data?.message || err.message);
@@ -112,7 +129,6 @@ export default function AssignFaculty() {
         <p className="muted">No Semester {cls.semester} subjects yet. Add them on <b>Subjects & Modules</b>.</p>
       )}
       {error && <p className="error">{error}</p>}
-      {message && <p className="success">{message}</p>}
 
       <table>
         <thead>

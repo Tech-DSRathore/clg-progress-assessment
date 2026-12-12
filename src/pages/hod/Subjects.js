@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import api from "../../api";
+import { useDialog } from "../../context/DialogContext";
 
 const EMPTY = { semester: "1", code: "", name: "", credits: "3" };
 
 export default function Subjects() {
+  const dialog = useDialog();
   const [subjects, setSubjects] = useState([]);
   const [semFilter, setSemFilter] = useState("");
   const [form, setForm] = useState(EMPTY);
@@ -51,7 +53,13 @@ export default function Subjects() {
   }
 
   async function deleteSubject(s) {
-    if (!window.confirm(`Delete ${s.code} - ${s.name} and all its modules?`)) return;
+    const ok = await dialog.confirm({
+      title: "Delete subject?",
+      message: `${s.code} - ${s.name} and all its modules will be deleted.`,
+      confirmText: "Delete",
+    });
+    if (!ok) return;
+
     const res = await act(() => api.delete(`/subjects/${s._id}`), `${s.code} deleted`);
     if (res) {
       if (selectedId === s._id) setSelectedId(null);
@@ -69,18 +77,40 @@ export default function Subjects() {
   }
 
   async function editModule(m) {
-    const title = window.prompt("Module title", m.title);
+    const title = await dialog.prompt({
+      title: `Edit Module ${m.number}`,
+      message: "Module title",
+      defaultValue: m.title,
+      required: true,
+      confirmText: "Next",
+    });
     if (title === null) return;
-    const description = window.prompt("Description (optional)", m.description);
+
+    const description = await dialog.prompt({
+      title: `Edit Module ${m.number}`,
+      message: "Description (optional)",
+      defaultValue: m.description,
+      confirmText: "Save",
+    });
     if (description === null) return;
+
     const res = await act(() =>
       api.patch(`/subjects/${selected._id}/modules/${m._id}`, { title, description })
     );
-    if (res) replace(res.data);
+    if (res) {
+      replace(res.data);
+      await dialog.alert({ type: "success", message: `Module ${m.number} updated successfully` });
+    }
   }
 
   async function deleteModule(m) {
-    if (!window.confirm(`Delete Module ${m.number}: ${m.title}?`)) return;
+    const ok = await dialog.confirm({
+      title: "Delete module?",
+      message: `Module ${m.number}: ${m.title} will be deleted.`,
+      confirmText: "Delete",
+    });
+    if (!ok) return;
+
     const res = await act(() => api.delete(`/subjects/${selected._id}/modules/${m._id}`));
     if (res) replace(res.data);
   }

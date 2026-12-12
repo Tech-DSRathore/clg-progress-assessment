@@ -1,23 +1,22 @@
 import { useEffect, useState } from "react";
 import api from "../../api";
+import { useDialog } from "../../context/DialogContext";
 
 const EMPTY = { department: "", experienceYears: "", statement: "" };
 
 export default function ApplyHod() {
+  const dialog = useDialog();
   const [departments, setDepartments] = useState([]);
   const [apps, setApps] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
   const [reload, setReload] = useState(0);
 
-  // Departments for the dropdown
   useEffect(() => {
     api.get("/departments").then((res) => setDepartments(res.data)).catch(() => {});
   }, []);
 
-  // My applications
   useEffect(() => {
     api
       .get("/hod-applications/mine")
@@ -31,13 +30,26 @@ export default function ApplyHod() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    setSuccess("");
+
+    const dept = departments.find((d) => d._id === form.department);
+    const ok = await dialog.confirm({
+      type: "info",
+      title: "Submit application?",
+      message: `Apply to become HOD of ${dept?.code} - ${dept?.name}? You can't edit it after submitting.`,
+      confirmText: "Submit",
+    });
+    if (!ok) return;
+
     setBusy(true);
     try {
       await api.post("/hod-applications", form);
-      setSuccess("Application submitted. The admin will review it.");
       setForm(EMPTY);
       setReload((n) => n + 1);
+      await dialog.alert({
+        type: "success",
+        title: "Application submitted",
+        message: "The admin will review your application.",
+      });
     } catch (err) {
       setError(err.response?.data?.message || err.message);
     } finally {
@@ -74,7 +86,6 @@ export default function ApplyHod() {
                     placeholder="Subjects taught, results, research, events organised, responsibilities handled..." />
 
           {error && <p className="error">{error}</p>}
-          {success && <p className="success">{success}</p>}
           <button disabled={busy}>{busy ? "Submitting..." : "Submit application"}</button>
         </form>
       )}

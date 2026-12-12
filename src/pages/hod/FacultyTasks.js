@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import api from "../../api";
+import { useDialog } from "../../context/DialogContext";
 import { STATUS_LABEL, PRIORITY_LABEL, isOverdue, formatDate } from "../../utils/taskHelpers";
 
 const EMPTY = { assignedTo: "", title: "", priority: "medium", dueDate: "", description: "" };
 
 export default function FacultyTasks() {
+  const dialog = useDialog();
   const [teachers, setTeachers] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [statusFilter, setStatusFilter] = useState("");
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [reload, setReload] = useState(0);
 
   // Only teachers already in this department
@@ -33,19 +34,25 @@ export default function FacultyTasks() {
   async function giveTask(e) {
     e.preventDefault();
     setError("");
-    setMessage("");
     try {
       await api.post("/tasks", form);
-      setMessage("Task given");
+      const title = form.title;
       setForm({ ...EMPTY, assignedTo: form.assignedTo });
       setReload((n) => n + 1);
+      await dialog.alert({ type: "success", message: `Task "${title}" given successfully` });
     } catch (err) {
       setError(err.response?.data?.message || err.message);
     }
   }
 
   async function remove(t) {
-    if (!window.confirm(`Delete task "${t.title}"?`)) return;
+    const ok = await dialog.confirm({
+      title: "Delete task?",
+      message: `"${t.title}" given to ${t.assignedTo?.name} will be deleted.`,
+      confirmText: "Delete",
+    });
+    if (!ok) return;
+
     try {
       await api.delete(`/tasks/${t._id}`);
       setReload((n) => n + 1);
@@ -94,7 +101,6 @@ export default function FacultyTasks() {
         <p className="muted">No teachers in your department yet. Assign a teacher on <b>Assign Faculty</b> first.</p>
       )}
       {error && <p className="error">{error}</p>}
-      {message && <p className="success">{message}</p>}
 
       <div className="form-row section-gap">
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>

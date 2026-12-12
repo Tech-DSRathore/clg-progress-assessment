@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import api from "../../api";
+import { useDialog } from "../../context/DialogContext";
 
 export default function Departments() {
+  const dialog = useDialog();
   const [departments, setDepartments] = useState([]);
   const [form, setForm] = useState({ name: "", code: "" });
   const [error, setError] = useState("");
@@ -19,15 +21,23 @@ export default function Departments() {
     setError("");
     try {
       await api.post("/departments", form);
+      const added = form.name;
       setForm({ name: "", code: "" });
       setReload((n) => n + 1);
+      await dialog.alert({ type: "success", message: `${added} added successfully` });
     } catch (err) {
       setError(err.response?.data?.message || "Could not add department");
     }
   }
 
   async function handleDelete(d) {
-    if (!window.confirm(`Delete ${d.name}?`)) return;
+    const ok = await dialog.confirm({
+      title: "Delete department?",
+      message: `${d.name} (${d.code}) will be permanently deleted.`,
+      confirmText: "Delete",
+    });
+    if (!ok) return;
+
     setError("");
     try {
       await api.delete(`/departments/${d._id}`);

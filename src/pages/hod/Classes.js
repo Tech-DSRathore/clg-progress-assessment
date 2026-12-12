@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../api";
+import { useDialog } from "../../context/DialogContext";
 
 // Dec 2026 → "2026-27"; Mar 2027 → still "2026-27" (the year starts in June)
 function currentAcademicYear() {
@@ -12,21 +13,37 @@ const EMPTY = { semester: "1", division: "", academicYear: currentAcademicYear()
 
 // One row with its own "edit capacity" box
 function ClassRow({ c, onChanged, onError }) {
+  const dialog = useDialog();
   const [capacity, setCapacity] = useState(String(c.capacity));
   const changed = Number(capacity) !== c.capacity;
   const percent = Math.min(100, Math.round((c.studentCount / c.capacity) * 100));
 
   async function saveCapacity() {
+    const ok = await dialog.confirm({
+      type: "warning",
+      title: "Update capacity?",
+      message: `Change Sem ${c.semester} - ${c.division} capacity from ${c.capacity} to ${capacity}?`,
+      confirmText: "Update",
+    });
+    if (!ok) return;
+
     try {
       await api.patch(`/classes/${c._id}`, { capacity: Number(capacity) });
       onChanged();
+      await dialog.alert({ type: "success", message: "Capacity updated successfully" });
     } catch (err) {
       onError(err.response?.data?.message || err.message);
     }
   }
 
   async function remove() {
-    if (!window.confirm(`Delete Sem ${c.semester} - ${c.division} (${c.academicYear})?`)) return;
+    const ok = await dialog.confirm({
+      title: "Delete class?",
+      message: `Sem ${c.semester} - ${c.division} (${c.academicYear}) will be deleted.`,
+      confirmText: "Delete",
+    });
+    if (!ok) return;
+
     try {
       await api.delete(`/classes/${c._id}`);
       onChanged();
@@ -56,10 +73,10 @@ function ClassRow({ c, onChanged, onError }) {
 }
 
 export default function Classes() {
+  const dialog = useDialog();
   const [classes, setClasses] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
@@ -74,12 +91,12 @@ export default function Classes() {
   async function handleCreate(e) {
     e.preventDefault();
     setError("");
-    setSuccess("");
     try {
       await api.post("/classes", form);
-      setSuccess(`Class Sem ${form.semester} - ${form.division.toUpperCase()} created`);
+      const name = `Sem ${form.semester} - ${form.division.toUpperCase()}`;
       setForm({ ...EMPTY, academicYear: form.academicYear });
       setReload((n) => n + 1);
+      await dialog.alert({ type: "success", message: `Class ${name} created` });
     } catch (err) {
       setError(err.response?.data?.message || err.message);
     }
@@ -105,7 +122,6 @@ export default function Classes() {
       </form>
 
       {error && <p className="error">{error}</p>}
-      {success && <p className="success">{success}</p>}
 
       <table>
         <thead>

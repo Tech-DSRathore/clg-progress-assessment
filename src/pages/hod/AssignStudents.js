@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import api from "../../api";
+import { useDialog } from "../../context/DialogContext";
 
 export default function AssignStudents() {
+  const dialog = useDialog();
   const [classes, setClasses] = useState([]);
   const [classId, setClassId] = useState("");
   const [inClass, setInClass] = useState([]);
   const [waiting, setWaiting] = useState([]);
   const [selected, setSelected] = useState(new Set()); // HASH SET of ticked student ids
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [reload, setReload] = useState(0);
 
@@ -36,6 +37,7 @@ export default function AssignStudents() {
   }, [classId, reload]);
 
   const cls = classes.find((c) => c._id === classId);
+  const className = cls ? `Sem ${cls.semester} - ${cls.division}` : "";
   const free = cls ? cls.capacity - inClass.length : 0;
 
   function toggle(id) {
@@ -44,15 +46,17 @@ export default function AssignStudents() {
     setSelected(next);
   }
 
-  // Shared helper: run an action, show its message, refresh the lists
-  async function run(action) {
+  // Ask first (popup) → run the action → show success popup → refresh
+  async function run(action, confirmOptions) {
+    const ok = await dialog.confirm(confirmOptions);
+    if (!ok) return;
+
     setError("");
-    setMessage("");
     setBusy(true);
     try {
       const res = await action();
-      setMessage(res.data.message);
       setReload((n) => n + 1);
+      await dialog.alert({ type: "success", message: res.data.message });
     } catch (err) {
       setError(err.response?.data?.message || err.message);
     } finally {
@@ -68,6 +72,8 @@ export default function AssignStudents() {
       </div>
     );
   }
+
+  const autofillCount = Math.min(free, waiting.length);
 
   return (
     <div>
@@ -90,7 +96,6 @@ export default function AssignStudents() {
       </div>
 
       {error && <p className="error">{error}</p>}
-      {message && <p className="success">{message}</p>}
 
       <div className="split section-gap">
         {/* LEFT: students already in the class */}
@@ -100,8 +105,17 @@ export default function AssignStudents() {
           {inClass.map((s) => (
             <div key={s._id} className="list-row">
               <span><b className="mono">{s.loginId}</b> {s.name}</span>
-              <button className="small danger" disabled={busy}
-                      onClick={() => run(() => api.delete(`/classes/${classId}/students/${s._id}`))}>
+              <button
+                className="small danger"
+                disabled={busy}
+                onClick={() =>
+                  run(() => api.delete(`/classes/${classId}/students/${s._id}`), {
+                    title: "Remove student?",
+                    message: `${s.name} (${s.loginId}) will be removed from ${className} and go back to the waiting list.`,
+                    confirmText: "Remove",
+                  })
+                }
+              >
                 Remove
               </button>
             </div>
@@ -123,13 +137,33 @@ export default function AssignStudents() {
           ))}
 
           <div className="form-row section-gap">
-            <button className="small" disabled={busy || selected.size === 0}
-                    onClick={() => run(() => api.post(`/classes/${classId}/students`, { studentIds: [...selected] }))}>
+            <button
+              className="small"
+              disabled={busy || selected.size === 0}
+              onClick={() =>
+                run(() => api.post(`/classes/${classId}/students`, { studentIds: [...selected] }), {
+                  type: "info",
+                  title: "Add students?",
+                  message: `Add ${selected.size} selected student(s) to ${className}?`,
+                  confirmText: "Add",
+                })
+              }
+            >
               Add selected ({selected.size})
             </button>
-            <button className="small" disabled={busy || free <= 0 || waiting.length === 0}
-                    onClick={() => run(() => api.post(`/classes/${classId}/autofill`))}>
-              Auto-fill {free > 0 ? `${Math.min(free, waiting.length)} seat(s)` : ""} (FCFS)
+            <button
+              className="small"
+              disabled={busy || autofillCount <= 0}
+              onClick={() =>
+                run(() => api.post(`/classes/${classId}/autofill`), {
+                  type: "info",
+                  title: "Auto-fill class?",
+                  message: `The first ${autofillCount} student(s) in the waiting list (earliest sign-ups) will be added to ${className}.`,
+                  confirmText: "Auto-fill",
+                })
+              }
+            >
+              Auto-fill {autofillCount > 0 ? `${autofillCount} seat(s)` : ""} (FCFS)
             </button>
           </div>
         </div>

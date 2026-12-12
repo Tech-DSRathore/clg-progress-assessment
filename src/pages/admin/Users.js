@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import api from "../../api";
 import { useAuth } from "../../context/AuthContext";
+import { useDialog } from "../../context/DialogContext";
 
 const ROLES = ["student", "faculty", "hod", "admin", "parent"];
 
 // One table row with its own edit state
 function UserRow({ u, departments, isMe, onSaved }) {
+  const dialog = useDialog();
   const [role, setRole] = useState(u.role);
   const [department, setDepartment] = useState(u.department?._id || "");
   const [saving, setSaving] = useState(false);
@@ -14,11 +16,24 @@ function UserRow({ u, departments, isMe, onSaved }) {
   const changed = role !== u.role || department !== (u.department?._id || "");
 
   async function save() {
+    const deptName = departments.find((d) => d._id === department)?.code || "no department";
+    const ok = await dialog.confirm({
+      type: role === "admin" ? "danger" : "warning", // making someone admin = red warning
+      title: role === "admin" ? "Give ADMIN access?" : "Update user?",
+      message:
+        role !== u.role
+          ? `Change ${u.name}'s role from ${u.role} to ${role} (${deptName})?`
+          : `Move ${u.name} to ${deptName}?`,
+      confirmText: "Update",
+    });
+    if (!ok) return;
+
     setSaving(true);
     setError("");
     try {
       await api.patch(`/admin/users/${u._id}`, { role, department: department || null });
       onSaved();
+      await dialog.alert({ type: "success", message: `${u.name} updated successfully` });
     } catch (err) {
       setError(err.response?.data?.message || "Save failed");
     } finally {
@@ -69,12 +84,10 @@ export default function Users() {
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
 
-  // Load departments once (for the dropdown)
   useEffect(() => {
     api.get("/departments").then((res) => setDepartments(res.data)).catch(() => {});
   }, []);
 
-  // Load users whenever filters change or after a save
   useEffect(() => {
     const params = {};
     if (filters.role) params.role = filters.role;
@@ -115,7 +128,6 @@ export default function Users() {
         <tbody>
           {users.map((u) => (
             <UserRow
-              // key includes role+dept so the row resets after any change
               key={u._id + u.role + (u.department?._id || "")}
               u={u}
               departments={departments}

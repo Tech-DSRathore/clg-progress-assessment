@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import api from "../../api";
+import { useDialog } from "../../context/DialogContext";
 import { STATUS_LABEL, PRIORITY_LABEL, isOverdue, formatDate } from "../../utils/taskHelpers";
 
 export default function MyTasks() {
+  const dialog = useDialog();
   const [tasks, setTasks] = useState([]);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
@@ -15,10 +17,24 @@ export default function MyTasks() {
   }, [reload]);
 
   async function changeStatus(t, status) {
+    // Marking as done asks first
+    if (status === "done") {
+      const ok = await dialog.confirm({
+        type: "warning",
+        title: "Mark as done?",
+        message: `"${t.title}" will be marked as completed and your HOD will see it.`,
+        confirmText: "Mark done",
+      });
+      if (!ok) return;
+    }
+
     setError("");
     try {
       await api.patch(`/tasks/${t._id}/status`, { status });
       setReload((n) => n + 1); // re-sort: done tasks move to the bottom
+      if (status === "done") {
+        await dialog.alert({ type: "success", message: "Task marked as done 🎉" });
+      }
     } catch (err) {
       setError(err.response?.data?.message || err.message);
     }
@@ -29,9 +45,7 @@ export default function MyTasks() {
   return (
     <div>
       <h1>My Tasks</h1>
-      <p className="muted">
-        {open} open task(s). Sorted by priority, then due date.
-      </p>
+      <p className="muted">{open} open task(s). Sorted by priority, then due date.</p>
       {error && <p className="error">{error}</p>}
 
       {tasks.length === 0 && <div className="card muted">No tasks from your HOD yet. 🎉</div>}
