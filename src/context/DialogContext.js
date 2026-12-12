@@ -2,39 +2,41 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 const DialogContext = createContext(null);
 
-// ---------- small inline icons (no extra library needed) ----------
+// ---------- icons ----------
 const Icon = ({ type }) => {
-  const common = {
-    width: 26, height: 26, viewBox: "0 0 24 24", fill: "none",
-    stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round",
+  const p = {
+    width: 34, height: 34, viewBox: "0 0 24 24", fill: "none",
+    stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round",
   };
-  if (type === "success")
-    return (<svg {...common}><circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.5 2.5L16 9.5" /></svg>);
-  if (type === "danger")
-    return (<svg {...common}><path d="M12 3.5l9 16H3z" /><path d="M12 10v4" /><path d="M12 17h.01" /></svg>);
-  if (type === "warning")
-    return (<svg {...common}><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5" /><path d="M12 16.5h.01" /></svg>);
-  return (<svg {...common}><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 7.5h.01" /></svg>); // info
+  if (type === "success") return (<svg {...p}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>);
+  if (type === "danger")  return (<svg {...p}><path d="M12 7v6" /><path d="M12 17h.01" /></svg>);
+  if (type === "warning") return (<svg {...p}><path d="M12 7v6" /><path d="M12 17h.01" /></svg>);
+  return (<svg {...p}><path d="M12 11v6" /><path d="M12 7h.01" /></svg>); // info
 };
 
 const CloseIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-       strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
 );
 
 const DEFAULT_TITLE = { success: "Success", danger: "Are you sure?", warning: "Please confirm", info: "Information" };
 
-// ---------- the popup box ----------
+// ---------- the centred box ----------
 function Dialog({ dialog, onClose }) {
   const [value, setValue] = useState(dialog.defaultValue || "");
   const { kind, type } = dialog;
   const title = dialog.title || DEFAULT_TITLE[type];
 
-  // Esc = cancel
+  // Lock page scrolling while the box is open + Esc = cancel
   useEffect(() => {
+    const oldOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e) => e.key === "Escape" && cancel();
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = oldOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
   });
 
   function cancel() {
@@ -44,7 +46,7 @@ function Dialog({ dialog, onClose }) {
   function submit(e) {
     e.preventDefault();
     if (kind === "prompt") {
-      if (dialog.required && !value.trim()) return; // must type something
+      if (dialog.required && !value.trim()) return;
       onClose(value);
     } else {
       onClose(kind === "confirm" ? true : undefined);
@@ -53,32 +55,27 @@ function Dialog({ dialog, onClose }) {
 
   return (
     <div className="dlg-overlay" onMouseDown={(e) => e.target === e.currentTarget && cancel()}>
-      <form className={`dlg dlg-${type}`} onSubmit={submit} role="dialog" aria-modal="true">
-        <div className="dlg-header">
-          <span className="dlg-header-icon"><Icon type={type} /></span>
-          <h2>{title}</h2>
-          <button type="button" className="dlg-close" onClick={cancel} aria-label="Close">
-            <CloseIcon />
-          </button>
-        </div>
+      <form className={`dlg dlg-${type}`} onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+        <button type="button" className="dlg-close" onClick={cancel} aria-label="Close">
+          <CloseIcon />
+        </button>
 
-        <div className="dlg-body">
-          <span className="dlg-body-icon"><Icon type={type} /></span>
-          <div className="dlg-text">
-            <p>{dialog.message}</p>
-            {kind === "prompt" && (
-              <textarea
-                autoFocus
-                rows={3}
-                value={value}
-                placeholder={dialog.placeholder || ""}
-                onChange={(e) => setValue(e.target.value)}
-              />
-            )}
-          </div>
-        </div>
+        <div className="dlg-icon"><Icon type={type} /></div>
+        <h2 id="dlg-title" className="dlg-title">{title}</h2>
+        {dialog.message && <p className="dlg-message">{dialog.message}</p>}
 
-        <div className="dlg-footer">
+        {kind === "prompt" && (
+          <textarea
+            className="dlg-input"
+            autoFocus
+            rows={3}
+            value={value}
+            placeholder={dialog.placeholder || ""}
+            onChange={(e) => setValue(e.target.value)}
+          />
+        )}
+
+        <div className="dlg-actions">
           {kind !== "alert" && (
             <button type="button" className="dlg-btn dlg-cancel" onClick={cancel}>
               {dialog.cancelText || "Cancel"}
@@ -98,12 +95,11 @@ function Dialog({ dialog, onClose }) {
   );
 }
 
-// ---------- provider: lets any page open a dialog and WAIT for the answer ----------
+// ---------- provider ----------
 export function DialogProvider({ children }) {
   const [dialog, setDialog] = useState(null);
   const resolver = useRef(null);
 
-  // Opens a dialog and returns a Promise that resolves when the user answers
   const open = useCallback(
     (options) =>
       new Promise((resolve) => {
@@ -121,11 +117,8 @@ export function DialogProvider({ children }) {
 
   const api = useMemo(
     () => ({
-      // await dialog.alert({ type: "success", message })          → undefined
       alert: (opts) => open({ kind: "alert", type: "success", ...opts }),
-      // await dialog.confirm({ title, message, confirmText })      → true / false
       confirm: (opts) => open({ kind: "confirm", type: "danger", ...opts }),
-      // await dialog.prompt({ title, message, required })          → text / null
       prompt: (opts) => open({ kind: "prompt", type: "info", ...opts }),
     }),
     [open]
