@@ -11,6 +11,7 @@ import Departments from "./pages/admin/Departments";
 import AddUser from "./pages/admin/AddUser";
 import { MENU } from "./menu";
 import "./App.css";
+import Registrations from "./pages/admin/Registrations";
 
 // "/" sends each user to their own home: /admin, /hod, /faculty, /student, /parent
 function HomeRedirect() {
@@ -22,6 +23,7 @@ function HomeRedirect() {
 
 // Built pages. Add each new page here:  "/path": <Component />
 const PAGES = {
+  "/admin/registrations": <Registrations />,
   "/admin/add-user": <AddUser />,
   "/admin/users": <Users />,
   "/admin/departments": <Departments />,

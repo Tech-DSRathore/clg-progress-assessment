@@ -2,7 +2,7 @@ import express from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
-import SignupCode from "../models/SignupCode.js";
+import SignupCode, { CODE_RANGES } from "../models/SignupCode.js";
 import { protect } from "../middleware/auth.js";
 import { generateLoginId } from "../utils/generateLoginId.js";
 import { makeCollegeEmail } from "../utils/makeCollegeEmail.js";
@@ -38,7 +38,7 @@ const TYPE_ROLES = {
 router.post("/register", async (req, res) => {
   const { fullName, fatherName, motherName, phone, personalEmail, password, secretCode } = req.body;
 
-  // 1. All fields filled?
+  // 1. All fields filled and valid?
   const fields = [fullName, fatherName, motherName, phone, personalEmail, password, secretCode];
   if (!fields.every((v) => String(v ?? "").trim())) {
     return res.status(400).json({ message: "Please fill in all fields" });
@@ -58,20 +58,43 @@ router.post("/register", async (req, res) => {
     return res.status(400).json({ message: "An account with this email already exists" });
   }
 
-  // 2. Claim the secret code in ONE atomic step.
-  //    If two people type the same code at the same moment, only one succeeds.
-  const codeDoc = await SignupCode.findOneAndUpdate(
-    { code: Number(secretCode), used: false },
+  // 2. The code's RANGE decides the role: 1–500 = teacher, 1000–9999 = student
+  const code = Number(String(secretCode).trim());
+  const role = Object.keys(CODE_RANGES).find(
+    (r) => code >= CODE_RANGES[r][0] && code <= CODE_RANGES[r][1]
+  );
+  if (!Number.isInteger(code) || !role) {
+    return res.status(400).json({
+      message: "Invalid secret code (students: 4 digits 1000–9999, teachers: 1–500)",
+    });
+  }
+
+  // 3. Claim the code — each number works only ONCE
+  //    a) Admin-generated code that's still unused?
+  let codeDoc = await SignupCode.findOneAndUpdate(
+    { code, used: false },
     { used: true, usedAt: new Date() },
     { new: true }
   );
+
+  //    b) Otherwise, if open mode is on, accept any unused number in the range
   if (!codeDoc) {
-    return res.status(400).json({ message: "Invalid or already used secret code" });
+    if (process.env.ALLOW_ANY_CODE !== "true") {
+      return res.status(400).json({ message: "Invalid or already used secret code" });
+    }
+    try {
+      // The unique index on "code" makes the DATABASE refuse a second use
+      codeDoc = await SignupCode.create({ code, role, used: true, usedAt: new Date() });
+    } catch (err) {
+      if (err.code === 11000) {
+        return res.status(400).json({ message: "This secret code has already been used" });
+      }
+      throw err;
+    }
   }
 
-  // 3. Create the account. The code decides the role.
+  // 4. Create the account
   try {
-    const role = codeDoc.role; // "student" or "faculty"
     const year = new Date().getFullYear();
 
     const user = await User.create({
@@ -80,8 +103,8 @@ router.post("/register", async (req, res) => {
       motherName: motherName.trim(),
       phone: String(phone).trim(),
       personalEmail: cleanEmail,
-      email: await makeCollegeEmail(cleanEmail),      // student1@test.com
-      loginId: await generateLoginId(role, year),     // next PID, first come first served
+      email: await makeCollegeEmail(cleanEmail),  // student1@test.com
+      loginId: await generateLoginId(role, year), // next PID, first come first served
       password: await bcrypt.hash(password, 10),
       role,
       admissionYear: role === "student" ? year : null,
@@ -94,12 +117,9 @@ router.post("/register", async (req, res) => {
     // Log them in straight away
     res.status(201).json({ token: makeToken(user._id), user: publicUser(user) });
   } catch (err) {
-    // Something failed: give the code back so it isn't wasted
-    await SignupCode.updateOne(
-      { _id: codeDoc._id },
-      { used: false, usedAt: null, usedBy: null }
-    );
-    throw err; // the error handler in index.js sends a clean message
+    // Something failed: free the code again so it isn't wasted
+    await SignupCode.updateOne({ _id: codeDoc._id }, { used: false, usedAt: null, usedBy: null });
+    throw err;
   }
 });
 

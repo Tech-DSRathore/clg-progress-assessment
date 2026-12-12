@@ -6,7 +6,6 @@ export default function Profile() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
-  // Always load fresh details from the server
   useEffect(() => {
     api
       .get("/auth/me")
@@ -23,47 +22,51 @@ export default function Profile() {
   if (error) return <p className="error">{error}</p>;
   if (!profile) return <p>Loading...</p>;
 
+  // Small helper so empty fields don't show up
+  const Row = ({ label, value }) =>
+    value ? (
+      <>
+        <span className="muted">{label}</span>
+        <span>{value}</span>
+      </>
+    ) : null;
+
   return (
     <div>
       <h1>My Profile</h1>
 
+      {/* Login details given by the college */}
       <div className="card pid-box">
         <span className="muted">Your PID (use it to log in)</span>
         <div className="pid-row">
           <span className="pid">{profile.loginId}</span>
           <button className="small" onClick={copyPid}>{copied ? "Copied ✓" : "Copy"}</button>
         </div>
+        <span className="muted">College email (also works for login)</span>
+        <p className="college-email">{profile.email}</p>
       </div>
 
+      {/* Personal details the user entered */}
       <div className="card profile-grid">
-        <span className="muted">Name</span>
-        <span>{profile.name}</span>
-
-        <span className="muted">Email</span>
-        <span>{profile.email}</span>
-
-        <span className="muted">Role</span>
-        <span className="cap">{profile.role}</span>
-
-        {profile.department && (
-          <>
-            <span className="muted">Department</span>
-            <span>{profile.department.code} - {profile.department.name}</span>
-          </>
-        )}
-
-        {profile.role === "student" && profile.admissionYear && (
-          <>
-            <span className="muted">Admission year</span>
-            <span>{profile.admissionYear}</span>
-          </>
-        )}
-
-        {profile.role === "parent" && (
+        <Row label="Full name" value={profile.name} />
+        <Row label="Father's name" value={profile.fatherName} />
+        <Row label="Mother's name" value={profile.motherName} />
+        <Row label="Phone" value={profile.phone} />
+        <Row label="Personal email" value={profile.personalEmail} />
+        <Row label="Role" value={<span className="cap">{profile.role === "faculty" ? "teacher" : profile.role}</span>} />
+        <Row
+          label="Department"
+          value={profile.department && `${profile.department.code} - ${profile.department.name}`}
+        />
+        <Row
+          label="Admission year"
+          value={profile.role === "student" && profile.admissionYear}
+        />
+        {profile.role === "parent" && profile.children?.length > 0 && (
           <>
             <span className="muted">Children</span>
             <span>
-              {profile.children?.map((c) => (
+              {profile.children.map((c) => (
                 <div key={c._id}>{c.name} (PID {c.loginId})</div>
               ))}
             </span>

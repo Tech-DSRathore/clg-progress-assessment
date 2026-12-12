@@ -2,6 +2,8 @@
 export const MENU = {
   admin: [
     { path: "/admin", label: "Dashboard" },
+    { path: "/admin/registrations", label: "Registrations" },
+    { path: "/admin/codes", label: "Signup Codes" },
     { path: "/admin/add-user", label: "Add User" },
     { path: "/admin/hod-applications", label: "HOD Applications" },
     { path: "/admin/users", label: "Users & Roles" },
