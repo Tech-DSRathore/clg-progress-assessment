@@ -6,6 +6,8 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ComingSoon from "./pages/ComingSoon";
 import { MENU } from "./menu";
+import Users from "./pages/admin/Users";
+import Departments from "./pages/admin/Departments";
 import "./App.css";
 
 // "/" sends each user to their own home: /admin, /hod, /faculty or /student
@@ -18,7 +20,10 @@ function HomeRedirect() {
 
 // Built pages go here. Format:  "/path": <Component />
 // Example (later):  "/admin/users": <Users />,
-const PAGES = {};
+const PAGES = {
+  "/admin/users": <Users />,
+  "/admin/departments": <Departments />,
+};
 
 // Turn the MENU into routes, each locked to its role
 const roleRoutes = Object.entries(MENU).flatMap(([role, items]) =>

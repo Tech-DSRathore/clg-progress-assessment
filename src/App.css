@@ -55,3 +55,13 @@
          font-size: 0.75rem; text-transform: uppercase; margin-left: 6px; }
 button.small { margin-top: 0; padding: 6px 14px; }
 .center { display: grid; place-items: center; min-height: 60vh; }
+
+/* ----- tables & forms ----- */
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px;
+        overflow: hidden; margin-top: 16px; border: 1px solid #e5e7eb; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+th { background: #f8fafc; font-size: 0.85rem; }
+select { padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; background: #fff; }
+.form-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.form-row input { flex: 1; min-width: 180px; }
+button.danger { background: #dc2626; }

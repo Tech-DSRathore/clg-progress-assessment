@@ -7,7 +7,13 @@ import { protect } from "../middleware/auth.js";
 const router = express.Router();
 
 const makeToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
-const publicUser = (u) => ({ id: u._id, name: u.name, email: u.email, role: u.role });
+const publicUser = (u) => ({
+  id: u._id,
+  name: u.name,
+  email: u.email,
+  role: u.role,
+  department: u.department,
+});
 
 // POST /api/auth/register  (always creates a student)
 router.post("/register", async (req, res) => {

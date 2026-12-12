@@ -10,6 +10,7 @@ const userSchema = new mongoose.Schema(
       enum: ["admin", "hod", "faculty", "student"],
       default: "student",
     },
+    department: { type: mongoose.Schema.Types.ObjectId, ref: "Department", default: null },
   },
   { timestamps: true }
 );
