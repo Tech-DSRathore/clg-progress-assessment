@@ -2,7 +2,10 @@ import express from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import SignupCode from "../models/SignupCode.js";
 import { protect } from "../middleware/auth.js";
+import { generateLoginId } from "../utils/generateLoginId.js";
+import { makeCollegeEmail } from "../utils/makeCollegeEmail.js";
 
 const router = express.Router();
 
@@ -12,11 +15,16 @@ const publicUser = (u) => ({
   id: u._id,
   loginId: u.loginId,
   name: u.name,
-  email: u.email,
+  email: u.email, // college email
   role: u.role,
   department: u.department,
   admissionYear: u.admissionYear,
   children: u.children,
+  fatherName: u.fatherName,
+  motherName: u.motherName,
+  phone: u.phone,
+  personalEmail: u.personalEmail,
+  pidSeen: u.pidSeen,
 });
 
 // Which roles can log in under each tab
@@ -25,6 +33,75 @@ const TYPE_ROLES = {
   teacher: ["faculty", "hod", "admin"],
   parent: ["parent"],
 };
+
+// POST /api/auth/register  — sign up with a secret code (students and teachers)
+router.post("/register", async (req, res) => {
+  const { fullName, fatherName, motherName, phone, personalEmail, password, secretCode } = req.body;
+
+  // 1. All fields filled?
+  const fields = [fullName, fatherName, motherName, phone, personalEmail, password, secretCode];
+  if (!fields.every((v) => String(v ?? "").trim())) {
+    return res.status(400).json({ message: "Please fill in all fields" });
+  }
+  if (!/^\d{10}$/.test(String(phone).trim())) {
+    return res.status(400).json({ message: "Phone number must be 10 digits" });
+  }
+  if (!/^\S+@\S+\.\S+$/.test(personalEmail.trim())) {
+    return res.status(400).json({ message: "Enter a valid email address" });
+  }
+  if (password.length < 6) {
+    return res.status(400).json({ message: "Password must be at least 6 characters" });
+  }
+
+  const cleanEmail = personalEmail.trim().toLowerCase();
+  if (await User.exists({ personalEmail: cleanEmail })) {
+    return res.status(400).json({ message: "An account with this email already exists" });
+  }
+
+  // 2. Claim the secret code in ONE atomic step.
+  //    If two people type the same code at the same moment, only one succeeds.
+  const codeDoc = await SignupCode.findOneAndUpdate(
+    { code: Number(secretCode), used: false },
+    { used: true, usedAt: new Date() },
+    { new: true }
+  );
+  if (!codeDoc) {
+    return res.status(400).json({ message: "Invalid or already used secret code" });
+  }
+
+  // 3. Create the account. The code decides the role.
+  try {
+    const role = codeDoc.role; // "student" or "faculty"
+    const year = new Date().getFullYear();
+
+    const user = await User.create({
+      name: fullName.trim(),
+      fatherName: fatherName.trim(),
+      motherName: motherName.trim(),
+      phone: String(phone).trim(),
+      personalEmail: cleanEmail,
+      email: await makeCollegeEmail(cleanEmail),      // student1@test.com
+      loginId: await generateLoginId(role, year),     // next PID, first come first served
+      password: await bcrypt.hash(password, 10),
+      role,
+      admissionYear: role === "student" ? year : null,
+      selfRegistered: true,
+    });
+
+    codeDoc.usedBy = user._id;
+    await codeDoc.save();
+
+    // Log them in straight away
+    res.status(201).json({ token: makeToken(user._id), user: publicUser(user) });
+  } catch (err) {
+    // Something failed: give the code back so it isn't wasted
+    await SignupCode.updateOne(
+      { _id: codeDoc._id },
+      { used: false, usedAt: null, usedBy: null }
+    );
+    throw err; // the error handler in index.js sends a clean message
+  }
+});
 
 // POST /api/auth/login   body: { userType, method: "id" | "email", identifier, password }
 router.post("/login", async (req, res) => {
@@ -35,9 +112,10 @@ router.post("/login", async (req, res) => {
     return res.status(400).json({ message: "Choose Student, Teacher or Parent" });
   }
   if (!identifier || !password) {
-    return res.status(400).json({ message: "Please enter your PID/email and password" });
+    return res.status(400).json({ message: "Please enter your PID/college email and password" });
   }
 
+  // Email login uses the COLLEGE email only
   const query =
     method === "email"
       ? { email: identifier.trim().toLowerCase() }
@@ -46,7 +124,7 @@ router.post("/login", async (req, res) => {
   const user = await User.findOne(query).select("+password");
   if (!user || !(await bcrypt.compare(password, user.password))) {
     return res.status(401).json({
-      message: method === "email" ? "Wrong email or password" : "Wrong PID or password",
+      message: method === "email" ? "Wrong college email or password" : "Wrong PID or password",
     });
   }
 
@@ -55,6 +133,11 @@ router.post("/login", async (req, res) => {
       message: `This is not a ${userType} account. Please choose the correct login type.`,
     });
   }
+
+  await user.populate([
+    { path: "department", select: "name code" },
+    { path: "children", select: "name loginId" },
+  ]);
 
   res.json({ token: makeToken(user._id), user: publicUser(user) });
 });
@@ -65,6 +148,12 @@ router.get("/me", protect, async (req, res) => {
     .populate("department", "name code")
     .populate("children", "name loginId");
   res.json({ user: publicUser(user) });
+});
+
+// PATCH /api/auth/pid-seen  — user closed the welcome popup
+router.patch("/pid-seen", protect, async (req, res) => {
+  await User.findByIdAndUpdate(req.user._id, { pidSeen: true });
+  res.json({ message: "OK" });
 });
 
 export default router;

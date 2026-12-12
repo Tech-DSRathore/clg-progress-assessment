@@ -4,6 +4,7 @@ import User from "../models/User.js";
 import Department from "../models/Department.js";
 import { protect, allowRoles } from "../middleware/auth.js";
 import { generateLoginId } from "../utils/generateLoginId.js";
+import SignupCode, { CODE_RANGES } from "../models/SignupCode.js";
 
 const router = express.Router();
 const ROLES = ["admin", "hod", "faculty", "student", "parent"];
@@ -131,6 +132,80 @@ router.patch("/users/:id", async (req, res) => {
 
   const updated = await User.findById(user._id).populate("department", "name code");
   res.json(updated);
+});
+
+// ---------------- SELF REGISTRATIONS ----------------
+
+// GET /api/admin/registrations
+// Everyone who signed up with a code, in ARRIVAL ORDER (first come, first served)
+router.get("/registrations", async (req, res) => {
+  const list = await User.find({ selfRegistered: true })
+    .sort({ createdAt: 1 }) // oldest first = the front of the queue
+    .select("name fatherName motherName phone personalEmail email loginId role createdAt");
+  res.json(list);
+});
+
+// ---------------- SECRET CODES ----------------
+
+// GET /api/admin/codes?role=student
+router.get("/codes", async (req, res) => {
+  const filter = {};
+  if (req.query.role) filter.role = req.query.role;
+  const codes = await SignupCode.find(filter)
+    .populate("usedBy", "name loginId")
+    .sort({ used: 1, code: 1 }); // unused first, then by number
+  res.json(codes);
+});
+
+// POST /api/admin/codes   body: { role: "student" | "faculty", count: 20 }
+// Creates `count` NEW random codes inside the role's range
+router.post("/codes", async (req, res) => {
+  const { role, count } = req.body;
+  const range = CODE_RANGES[role];
+  if (!range) {
+    return res.status(400).json({ message: "Role must be student or faculty" });
+  }
+
+  const n = Number(count);
+  if (!Number.isInteger(n) || n < 1 || n > 200) {
+    return res.status(400).json({ message: "Count must be between 1 and 200" });
+  }
+
+  const [min, max] = range;
+
+  // HASH SET of codes that already exist in this range → O(1) "is it taken?" checks
+  const existing = new Set(
+    (await SignupCode.find({ code: { $gte: min, $lte: max } }).select("code")).map((c) => c.code)
+  );
+
+  const available = max - min + 1 - existing.size;
+  if (n > available) {
+    return res.status(400).json({ message: `Only ${available} codes left in this range` });
+  }
+
+  // Pick random numbers until we have n new ones (a Set ignores duplicates automatically)
+  const fresh = new Set();
+  while (fresh.size < n) {
+    const c = min + Math.floor(Math.random() * (max - min + 1));
+    if (!existing.has(c)) fresh.add(c);
+  }
+
+  await SignupCode.insertMany([...fresh].map((code) => ({ code, role })));
+  res.status(201).json({
+    message: `${n} ${role === "faculty" ? "teacher" : "student"} codes created`,
+    codes: [...fresh].sort((a, b) => a - b),
+  });
+});
+
+// DELETE /api/admin/codes/:id  — cancel an UNUSED code
+router.delete("/codes/:id", async (req, res) => {
+  const code = await SignupCode.findById(req.params.id);
+  if (!code) return res.status(404).json({ message: "Code not found" });
+  if (code.used) {
+    return res.status(400).json({ message: "This code was already used and can't be deleted" });
+  }
+  await code.deleteOne();
+  res.json({ message: "Code deleted" });
 });
 
 export default router;

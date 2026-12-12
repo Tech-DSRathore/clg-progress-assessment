@@ -17,14 +17,14 @@ export default function WelcomePid() {
     try {
       await markPidSeen();
     } catch {
-      setClosing(false); // keep the popup if saving failed
+      setClosing(false); // keep the popup open if saving failed
     }
   }
 
   return (
     <div className="modal-overlay">
       <div className="modal">
-        <h2>Welcome to College Progress, {user.name}!</h2>
+        <h2>🎉 Welcome to College Progress, {user.name}!</h2>
 
         <p className="muted">Your PID is:</p>
         <div className="pid-row">

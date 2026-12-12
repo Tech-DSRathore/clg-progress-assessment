@@ -2,10 +2,12 @@ import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { MENU } from "../menu";
 import WelcomePid from "./WelcomePid";
+import ProfileMenu from "./ProfileMenu";
 
 export default function Layout() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const links = MENU[user.role] || [];
+  const firstName = user.name.split(" ")[0];
 
   return (
     <div className="layout">
@@ -24,18 +26,17 @@ export default function Layout() {
 
       <div className="main">
         <header className="topbar">
-          <span>
-            {user.name} <span className="muted">· PID {user.loginId}</span>{" "}
-            <span className="badge">{user.role}</span>
-          </span>
-          <button className="small" onClick={logout}>Logout</button>
+          <span className="greeting">Hello, {firstName} 👋</span>
+          <ProfileMenu />
         </header>
 
         <main className="content">
           <Outlet />
         </main>
       </div>
-            {!user.pidSeen && <WelcomePid />}
+
+      {/* First login: show the PID popup until the user clicks "Got it" */}
+      {!user.pidSeen && <WelcomePid />}
     </div>
   );
 }

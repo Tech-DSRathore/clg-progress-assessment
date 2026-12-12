@@ -34,8 +34,14 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
+  // Called when the user clicks "Got it" on the welcome popup
+  async function markPidSeen() {
+    await api.patch("/auth/pid-seen");
+    setUser((u) => ({ ...u, pidSeen: true }));
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, markPidSeen }}>
       {children}
     </AuthContext.Provider>
   );
