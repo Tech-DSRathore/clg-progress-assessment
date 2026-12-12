@@ -2,6 +2,7 @@
 export const MENU = {
   admin: [
     { path: "/admin", label: "Dashboard" },
+    { path: "/admin/add-user", label: "Add User" },
     { path: "/admin/hod-applications", label: "HOD Applications" },
     { path: "/admin/users", label: "Users & Roles" },
     { path: "/admin/departments", label: "Departments" },
@@ -41,5 +42,11 @@ export const MENU = {
     { path: "/student/requests", label: "Re-eval & Grace" },
     { path: "/student/committees", label: "Committees" },
     { path: "/student/notices", label: "Notices" },
+  ],
+  parent: [
+    { path: "/parent", label: "Dashboard" },
+    { path: "/parent/attendance", label: "Attendance" },
+    { path: "/parent/marks", label: "Marks & Results" },
+    { path: "/parent/notices", label: "Notices" },
   ],
 };

@@ -7,55 +7,64 @@ import { protect } from "../middleware/auth.js";
 const router = express.Router();
 
 const makeToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
+
 const publicUser = (u) => ({
   id: u._id,
+  loginId: u.loginId,
   name: u.name,
   email: u.email,
   role: u.role,
   department: u.department,
+  admissionYear: u.admissionYear,
+  children: u.children,
 });
 
-// POST /api/auth/register  (always creates a student)
-router.post("/register", async (req, res) => {
-  try {
-    const { name, email, password } = req.body;
-    if (!name || !email || !password) {
-      return res.status(400).json({ message: "Name, email and password are required" });
-    }
-    if (password.length < 6) {
-      return res.status(400).json({ message: "Password must be at least 6 characters" });
-    }
-    if (await User.findOne({ email: email.toLowerCase() })) {
-      return res.status(400).json({ message: "Email already registered" });
-    }
-    const hashed = await bcrypt.hash(password, 10);
-    const user = await User.create({ name, email, password: hashed });
-    res.status(201).json({ token: makeToken(user._id), user: publicUser(user) });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
+// Which roles can log in under each tab
+const TYPE_ROLES = {
+  student: ["student"],
+  teacher: ["faculty", "hod", "admin"],
+  parent: ["parent"],
+};
 
-// POST /api/auth/login
+// POST /api/auth/login   body: { userType, method: "id" | "email", identifier, password }
 router.post("/login", async (req, res) => {
-  try {
-    const { email, password } = req.body;
-    if (!email || !password) {
-      return res.status(400).json({ message: "Email and password are required" });
-    }
-    const user = await User.findOne({ email: email.toLowerCase() }).select("+password");
-    if (!user || !(await bcrypt.compare(password, user.password))) {
-      return res.status(401).json({ message: "Wrong email or password" });
-    }
-    res.json({ token: makeToken(user._id), user: publicUser(user) });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+  const { userType, method, identifier, password } = req.body;
+
+  const allowedRoles = TYPE_ROLES[userType];
+  if (!allowedRoles) {
+    return res.status(400).json({ message: "Choose Student, Teacher or Parent" });
   }
+  if (!identifier || !password) {
+    return res.status(400).json({ message: "Please enter your PID/email and password" });
+  }
+
+  const query =
+    method === "email"
+      ? { email: identifier.trim().toLowerCase() }
+      : { loginId: identifier.trim() };
+
+  const user = await User.findOne(query).select("+password");
+  if (!user || !(await bcrypt.compare(password, user.password))) {
+    return res.status(401).json({
+      message: method === "email" ? "Wrong email or password" : "Wrong PID or password",
+    });
+  }
+
+  if (!allowedRoles.includes(user.role)) {
+    return res.status(403).json({
+      message: `This is not a ${userType} account. Please choose the correct login type.`,
+    });
+  }
+
+  res.json({ token: makeToken(user._id), user: publicUser(user) });
 });
 
-// GET /api/auth/me  (who is logged in?)
-router.get("/me", protect, (req, res) => {
-  res.json({ user: publicUser(req.user) });
+// GET /api/auth/me  — full profile of the logged-in user
+router.get("/me", protect, async (req, res) => {
+  const user = await User.findById(req.user._id)
+    .populate("department", "name code")
+    .populate("children", "name loginId");
+  res.json({ user: publicUser(user) });
 });
 
 export default router;
