@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../../api";
 import { useAuth } from "../../context/AuthContext";
 
-const ROLES = ["student", "faculty", "hod", "admin"];
+const ROLES = ["student", "faculty", "hod", "admin", "parent"];
 
 // One table row with its own edit state
 function UserRow({ u, departments, isMe, onSaved }) {
@@ -28,6 +28,7 @@ function UserRow({ u, departments, isMe, onSaved }) {
 
   return (
     <tr>
+      <td><b>{u.loginId}</b></td>
       <td>
         {u.name} {isMe && <span className="muted">(you)</span>}
       </td>
@@ -98,7 +99,7 @@ export default function Users() {
             <option key={r} value={r}>{r}</option>
           ))}
         </select>
-        <input placeholder="Search name or email" value={searchText}
+        <input placeholder="Search name, email or PID" value={searchText}
                onChange={(e) => setSearchText(e.target.value)} />
         <button className="small" onClick={() => setFilters({ ...filters, search: searchText })}>
           Search
@@ -109,7 +110,7 @@ export default function Users() {
 
       <table>
         <thead>
-          <tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th></th></tr>
+          <tr><th>PID</th><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th></th></tr>
         </thead>
         <tbody>
           {users.map((u) => (
@@ -123,7 +124,7 @@ export default function Users() {
             />
           ))}
           {users.length === 0 && (
-            <tr><td colSpan="5" className="muted">No users found</td></tr>
+            <tr><td colSpan="6" className="muted">No users found</td></tr>
           )}
         </tbody>
       </table>

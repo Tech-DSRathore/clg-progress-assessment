@@ -3,14 +3,15 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import RoleRoute from "./components/RoleRoute";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
-import Signup from "./pages/Signup";
 import ComingSoon from "./pages/ComingSoon";
-import { MENU } from "./menu";
+import Profile from "./pages/Profile";
 import Users from "./pages/admin/Users";
 import Departments from "./pages/admin/Departments";
+import AddUser from "./pages/admin/AddUser";
+import { MENU } from "./menu";
 import "./App.css";
 
-// "/" sends each user to their own home: /admin, /hod, /faculty or /student
+// "/" sends each user to their own home: /admin, /hod, /faculty, /student, /parent
 function HomeRedirect() {
   const { user, loading } = useAuth();
   if (loading) return <p className="center">Loading...</p>;
@@ -18,9 +19,9 @@ function HomeRedirect() {
   return <Navigate to={`/${user.role}`} replace />;
 }
 
-// Built pages go here. Format:  "/path": <Component />
-// Example (later):  "/admin/users": <Users />,
+// Built pages. Add each new page here:  "/path": <Component />
 const PAGES = {
+  "/admin/add-user": <AddUser />,
   "/admin/users": <Users />,
   "/admin/departments": <Departments />,
 };
@@ -46,13 +47,13 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
           <Route path="/" element={<HomeRedirect />} />
 
           {/* Everything inside needs login and shows the sidebar */}
           <Route element={<RoleRoute><Layout /></RoleRoute>}>
             {roleRoutes}
             <Route path="/calendar" element={<ComingSoon title="Calendar" />} />
+            <Route path="/profile" element={<Profile />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

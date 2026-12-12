@@ -17,19 +17,21 @@ export default function Layout() {
             </NavLink>
           ))}
           <NavLink to="/calendar">Calendar</NavLink>
+          <NavLink to="/profile">My Profile</NavLink>
         </nav>
       </aside>
 
       <div className="main">
         <header className="topbar">
           <span>
-            {user.name} <span className="badge">{user.role}</span>
+            {user.name} <span className="muted">· PID {user.loginId}</span>{" "}
+            <span className="badge">{user.role}</span>
           </span>
           <button className="small" onClick={logout}>Logout</button>
         </header>
 
         <main className="content">
-          <Outlet /> {/* the selected page appears here */}
+          <Outlet />
         </main>
       </div>
     </div>
