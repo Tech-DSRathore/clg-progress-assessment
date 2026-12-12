@@ -11,6 +11,7 @@ const userSchema = new mongoose.Schema(
       enum: ["admin", "hod", "faculty", "student", "parent"],
       default: "student",
     },
+    classRoom: { type: mongoose.Schema.Types.ObjectId, ref: "ClassRoom", default: null }, // students only
     department: { type: mongoose.Schema.Types.ObjectId, ref: "Department", default: null },
     admissionYear: { type: Number, default: null }, // students only
     children: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }], // parents only

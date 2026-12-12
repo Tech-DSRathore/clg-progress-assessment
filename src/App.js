@@ -12,6 +12,8 @@ import AddUser from "./pages/admin/AddUser";
 import { MENU } from "./menu";
 import "./App.css";
 import Registrations from "./pages/admin/Registrations";
+import HodApplications from "./pages/admin/HodApplications";
+import ApplyHod from "./pages/faculty/ApplyHod";
 
 // "/" sends each user to their own home: /admin, /hod, /faculty, /student, /parent
 function HomeRedirect() {
@@ -25,8 +27,10 @@ function HomeRedirect() {
 const PAGES = {
   "/admin/registrations": <Registrations />,
   "/admin/add-user": <AddUser />,
+  "/admin/hod-applications": <HodApplications />,
   "/admin/users": <Users />,
   "/admin/departments": <Departments />,
+  "/faculty/apply-hod": <ApplyHod />,
 };
 
 // Turn the MENU into routes, each locked to its role
