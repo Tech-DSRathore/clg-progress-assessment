@@ -17,6 +17,8 @@ import ApplyHod from "./pages/faculty/ApplyHod";
 import Classes from "./pages/hod/Classes";
 import AssignStudents from "./pages/hod/AssignStudents";
 import Subjects from "./pages/hod/Subjects";
+import AssignFaculty from "./pages/hod/AssignFaculty";
+import FacultyHome from "./pages/faculty/FacultyHome";
 
 // "/" sends each user to their own home: /admin, /hod, /faculty, /student, /parent
 function HomeRedirect() {
@@ -37,6 +39,8 @@ const PAGES = {
   "/hod/classes": <Classes />,
   "/hod/students": <AssignStudents />,
   "/hod/subjects": <Subjects />,
+  "/hod/faculty-assign": <AssignFaculty />,
+  "/faculty": <FacultyHome />,
 };
 
 // Turn the MENU into routes, each locked to its role
