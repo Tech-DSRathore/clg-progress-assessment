@@ -151,3 +151,15 @@ textarea { padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font: i
 .class-card h3 { margin: 10px 0 4px; font-size: 1.2rem; color: #1d4ed8; }
 .class-card p { margin: 0 0 4px; }
 .class-card .badge { margin-left: 0; }
+
+/* ----- tasks ----- */
+.priority { padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+.priority.high { background: #fee2e2; color: #b91c1c; }
+.priority.medium { background: #fef3c7; color: #92400e; }
+.priority.low { background: #e0f2fe; color: #0369a1; }
+.status.in_progress { background: #dbeafe; color: #1e40af; }
+.status.done { background: #dcfce7; color: #166534; }
+.overdue { color: #b91c1c; font-weight: 600; }
+.task-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.task-card.done { opacity: 0.6; }
+.task-card .statement { margin-top: 10px; }
