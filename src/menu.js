@@ -23,6 +23,7 @@ export const MENU = {
     { path: "/hod/grace", label: "Grace Requests" },
     { path: "/hod/committees", label: "Committees" },
     { path: "/hod/notices", label: "Notices" },
+    { path: "/hod/attendance", label: "Take Attendance" },
   ],
   faculty: [
     { path: "/faculty", label: "Dashboard" },

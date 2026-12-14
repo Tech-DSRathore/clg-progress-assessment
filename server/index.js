@@ -12,6 +12,8 @@ import teachingRoutes from "./routes/teaching.js";
 import taskRoutes from "./routes/tasks.js";
 import assessmentRoutes from "./routes/assessments.js";
 import attendanceRoutes from "./routes/attendance.js";
+import noteRoutes from "./routes/notes.js";
+import assignmentRoutes from "./routes/assignments.js";
 
 const app = express();
 
@@ -28,6 +30,8 @@ app.use("/api/teaching", teachingRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/assessments", assessmentRoutes);
 app.use("/api/attendance", attendanceRoutes);
+app.use("/api/notes", noteRoutes);
+app.use("/api/assignments", assignmentRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({
@@ -36,14 +40,22 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Catches any error from any route and sends a clean JSON message
+// Error handler (must be last, after all routes)
 app.use((err, req, res, next) => {
+  // Upload errors (file too big, too many files)
+  if (err.name === "MulterError") {
+    const msg = err.code === "LIMIT_FILE_SIZE" ? "File is too large (max 10 MB)" : err.message;
+    return res.status(400).json({ message: msg });
+  }
+  // Our own errors with a status (e.g. file type not allowed)
+  if (err.statusCode) return res.status(err.statusCode).json({ message: err.message });
+
   if (err.code === 11000) return res.status(400).json({ message: "This already exists" });
   if (err.name === "CastError") return res.status(400).json({ message: "Invalid ID" });
   if (err.name === "ValidationError") return res.status(400).json({ message: err.message });
-  console.error(err); // full error in the server terminal
+
+  console.error(err);
   res.status(500).json({
-    // While developing, show the real reason on screen; hide it on a live website
     message: process.env.NODE_ENV === "production" ? "Something went wrong on the server" : err.message,
   });
 });

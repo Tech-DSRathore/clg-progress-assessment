@@ -25,6 +25,8 @@ import { DialogProvider } from "./context/DialogContext";
 import TestsExams from "./pages/faculty/TestsExams";
 import MarksResults from "./pages/faculty/MarksResults";
 import MyTests from "./pages/student/MyTests";
+import TakeAttendance from "./pages/faculty/TakeAttendance";
+import MyAttendance from "./pages/student/MyAttendance";
 
 // "/" sends each user to their own home: /admin, /hod, /faculty, /student, /parent
 function HomeRedirect() {
@@ -54,6 +56,9 @@ const PAGES = {
   "/hod/tests": <TestsExams />,
   "/hod/marks": <MarksResults />,
   "/student/tests": <MyTests />,
+  "/hod/attendance": TakeAttendance,
+  "/faculty/attendance": TakeAttendance,
+  "/student/attendance": MyAttendance,
 };
 
 // Turn the MENU into routes, each locked to its role
