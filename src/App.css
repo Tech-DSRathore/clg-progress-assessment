@@ -590,3 +590,7 @@ td select, td input { width: auto; }
 .marks-table td input:not([type]) { width: 100%; min-width: 160px; }
 .marks-table input.invalid { border-color: #b3121b; outline: 2px solid #f3c2c5; }
 .row-absent td { background: #fafafa; color: #888; }
+
+/* ----- student tests ----- */
+.card-row { border: 1px solid var(--line, #d6d6d6); padding: 12px 14px; margin-bottom: 8px; background: #fff; }
+.bar-fail { background: #b3121b; }
