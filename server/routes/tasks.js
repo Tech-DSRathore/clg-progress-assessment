@@ -54,6 +54,11 @@ router.post("/", allowRoles("hod"), async (req, res) => {
     return res.status(400).json({ message: "Choose a teacher from your department" });
   }
 
+  // A HOD can't give a task to themselves
+  if (teacher._id.equals(req.user._id)) {
+    return res.status(400).json({ message: "You can't give a task to yourself" });
+  }
+
   const task = await FacultyTask.create({
     department: req.user.department,
     title,

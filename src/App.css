@@ -580,3 +580,13 @@ td select, td input { width: auto; }
   .dlg { padding: 30px 20px 20px; }
   .dlg-actions { flex-direction: column-reverse; }   /* stack buttons on phones */
 }
+
+/* ----- tests & marks ----- */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 16px; }
+.stat { border: 1px solid var(--line, #d6d6d6); padding: 10px 12px; display: flex; flex-direction: column; }
+.stat span { font-size: 0.82rem; color: var(--muted, #5f6368); }
+.stat b { font-size: 1.25rem; }
+.marks-table input[type="number"] { width: 100px; }
+.marks-table td input:not([type]) { width: 100%; min-width: 160px; }
+.marks-table input.invalid { border-color: #b3121b; outline: 2px solid #f3c2c5; }
+.row-absent td { background: #fafafa; color: #888; }

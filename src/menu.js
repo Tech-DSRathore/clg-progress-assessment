@@ -17,6 +17,8 @@ export const MENU = {
     { path: "/hod/subjects", label: "Subjects & Modules" },
     { path: "/hod/faculty-assign", label: "Assign Faculty" },
     { path: "/hod/faculty-tasks", label: "Faculty Tasks" },
+    { path: "/hod/tests", label: "Tests & Exams" },
+    { path: "/hod/marks", label: "Marks & Results" },
     { path: "/hod/batch", label: "Batch Performance" },
     { path: "/hod/grace", label: "Grace Requests" },
     { path: "/hod/committees", label: "Committees" },

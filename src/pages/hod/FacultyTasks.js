@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import api from "../../api";
 import { useDialog } from "../../context/DialogContext";
 import { STATUS_LABEL, PRIORITY_LABEL, isOverdue, formatDate } from "../../utils/taskHelpers";
+import { useAuth } from "../../context/AuthContext";
 
 const EMPTY = { assignedTo: "", title: "", priority: "medium", dueDate: "", description: "" };
 
 export default function FacultyTasks() {
+  const { user } = useAuth();
   const dialog = useDialog();
   const [teachers, setTeachers] = useState([]);
   const [tasks, setTasks] = useState([]);
@@ -14,13 +16,13 @@ export default function FacultyTasks() {
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
 
-  // Only teachers already in this department
+  // Teachers of this department, EXCEPT me (the HOD)
   useEffect(() => {
     api
       .get("/teaching/teachers")
-      .then((res) => setTeachers(res.data.filter((t) => t.department)))
+      .then((res) => setTeachers(res.data.filter((t) => t.department && t._id !== user.id)))
       .catch(() => {});
-  }, []);
+  }, [user.id]);
 
   useEffect(() => {
     api
