@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export const MEMBER_ROLES = ["President", "Vice- President", "Secretary", "Treasurer", "Head", "Joint-Head", "Volunteer"];
+export const MEMBER_ROLES = ["President", "Vice-President", "Secretary", "Treasurer", "Head", "Joint-Head", "Member", "Volunteer"];
 
 // A student's application to / membership in a committee
 const committeeMemberSchema = new mongoose.Schema(

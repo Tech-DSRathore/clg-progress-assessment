@@ -47,9 +47,13 @@ export default function HodDashboard() {
         <b>Needs your attention:</b>
         {pending.grace > 0 ? <Link to="/hod/grace">{pending.grace} grace request(s)</Link> : <span className="muted">No grace requests</span>}
         {pending.committees > 0 ? <Link to="/hod/committees">{pending.committees} committee(s) to approve</Link> : <span className="muted">No committees waiting</span>}
-        <Link to="/hod/faculty-tasks">
-          {pending.openTasks} open faculty task(s){pending.overdueTasks > 0 ? `, ${pending.overdueTasks} overdue` : ""}
-        </Link>
+        {pending.openTasks > 0 ? (
+          <Link to="/hod/faculty-tasks">
+            {pending.openTasks} open faculty task(s){pending.overdueTasks > 0 ? `, ${pending.overdueTasks} overdue` : ""}
+          </Link>
+        ) : (
+          <span className="muted">No open faculty tasks</span>
+        )}
         {totals.atRisk > 0 && <Link to="/hod/batch">See {totals.atRisk} at-risk student(s)</Link>}
       </div>
 
