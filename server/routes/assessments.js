@@ -58,7 +58,8 @@ router.get("/student", allowRoles("student"), async (req, res) => {
         maxMarks: t.maxMarks,
         subject: t.subject,
         published: t.published,
-        result: m ? { marks: m.marks, absent: m.absent, remarks: m.remarks } : null,
+     // marks = final marks (original + grace), so My Tests and its Pass/Fail use the final score
+        result: m? { marks: m.marks === null ? null : m.marks + (m.grace || 0), grace: m.grace || 0, absent: m.absent, remarks: m.remarks }: null,
       };
     })
   );

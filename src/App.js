@@ -35,6 +35,13 @@ import Notices from "./pages/Notices";
 import ReevalGrace from "./pages/student/ReevalGrace";
 import Reevaluation from "./pages/faculty/Reevaluation";
 import GraceRequests from "./pages/hod/GraceRequests";
+import Committees from "./pages/Committees";
+import StudentDashboard from "./pages/student/StudentDashboard";
+import ParentPortal from "./pages/parent/ParentPortal";
+import FacultyDashboard from "./pages/faculty/FacultyDashboard";
+import HodDashboard from "./pages/hod/HodDashboard";
+import BatchPerformance from "./pages/hod/BatchPerformance";
+import AdminDashboard from "./pages/admin/AdminDashboard";
 
 // "/" sends each user to their own home: /admin, /hod, /faculty, /student, /parent
 function HomeRedirect() {
@@ -56,7 +63,7 @@ const PAGES = {
   "/hod/students": <AssignStudents />,
   "/hod/subjects": <Subjects />,
   "/hod/faculty-assign": <AssignFaculty />,
-  "/faculty": <FacultyHome />,
+  "/faculty": <FacultyDashboard />,
   "/hod/faculty-tasks": <FacultyTasks />,
   "/faculty/tasks": <MyTasks />,
   "/faculty/tests": <TestsExams />,
@@ -82,6 +89,16 @@ const PAGES = {
   "/faculty/re-eval": <Reevaluation />,
   "/hod/re-eval": <Reevaluation />,
   "/hod/grace": <GraceRequests />,
+  "/student/committees": <Committees />,
+  "/faculty/committees": <Committees />,
+  "/hod/committees": <Committees />,
+  "/student": <StudentDashboard />,
+  "/admin": <AdminDashboard />,
+  "/hod": <HodDashboard />,
+  "/hod/batch": <BatchPerformance />,
+  "/parent": <ParentPortal section="all" />,
+  "/parent/attendance": <ParentPortal section="attendance" />,
+  "/parent/marks": <ParentPortal section="marks" />,
 }
 
 // Turn the MENU into routes, each locked to its role

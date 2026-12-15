@@ -16,6 +16,8 @@ import noteRoutes from "./routes/notes.js";
 import assignmentRoutes from "./routes/assignments.js";
 import noticeRoutes from "./routes/notices.js";
 import requestRoutes from "./routes/requests.js";
+import committeeRoutes from "./routes/committees.js";
+import dashboardRoutes from "./routes/dashboard.js";
 
 const app = express();
 
@@ -36,6 +38,8 @@ app.use("/api/notes", noteRoutes);
 app.use("/api/assignments", assignmentRoutes);
 app.use("/api/notices", noticeRoutes);
 app.use("/api/requests", requestRoutes);
+app.use("/api/committees", committeeRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({
