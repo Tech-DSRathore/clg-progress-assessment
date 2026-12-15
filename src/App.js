@@ -27,6 +27,11 @@ import MarksResults from "./pages/faculty/MarksResults";
 import MyTests from "./pages/student/MyTests";
 import TakeAttendance from "./pages/faculty/TakeAttendance";
 import MyAttendance from "./pages/student/MyAttendance";
+import UploadNotes from "./pages/faculty/UploadNotes";
+import Submissions from "./pages/faculty/Submissions";
+import Notes from "./pages/student/Notes";
+import SubmitWork from "./pages/student/SubmitWork";
+import Notices from "./pages/Notices";
 
 // "/" sends each user to their own home: /admin, /hod, /faculty, /student, /parent
 function HomeRedirect() {
@@ -56,10 +61,21 @@ const PAGES = {
   "/hod/tests": <TestsExams />,
   "/hod/marks": <MarksResults />,
   "/student/tests": <MyTests />,
-  "/hod/attendance": TakeAttendance,
-  "/faculty/attendance": TakeAttendance,
-  "/student/attendance": MyAttendance,
-};
+  "/hod/attendance": <TakeAttendance />,
+  "/faculty/attendance": <TakeAttendance />,
+  "/student/attendance": <MyAttendance />,
+  "/hod/notes": <UploadNotes />,
+  "/hod/submissions": <Submissions />,
+  "/faculty/notes": <UploadNotes />,
+  "/faculty/submissions": <Submissions />,
+  "/student/notes": <Notes />,
+  "/student/submit": <SubmitWork />,
+  "/admin/notices": <Notices />,
+  "/hod/notices": <Notices />,
+  "/faculty/notices": <Notices />,
+  "/student/notices": <Notices />,
+  "/parent/notices": <Notices />,
+}
 
 // Turn the MENU into routes, each locked to its role
 const roleRoutes = Object.entries(MENU).flatMap(([role, items]) =>

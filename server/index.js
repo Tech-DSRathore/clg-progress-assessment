@@ -14,6 +14,8 @@ import assessmentRoutes from "./routes/assessments.js";
 import attendanceRoutes from "./routes/attendance.js";
 import noteRoutes from "./routes/notes.js";
 import assignmentRoutes from "./routes/assignments.js";
+import noticeRoutes from "./routes/notices.js";
+import requestRoutes from "./routes/requests.js";
 
 const app = express();
 
@@ -32,6 +34,8 @@ app.use("/api/assessments", assessmentRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/notes", noteRoutes);
 app.use("/api/assignments", assignmentRoutes);
+app.use("/api/notices", noticeRoutes);
+app.use("/api/requests", requestRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({

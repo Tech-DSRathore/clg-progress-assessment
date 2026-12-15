@@ -1,13 +1,13 @@
 import mongoose from "mongoose";
 
-// One student's result in one test
 const markSchema = new mongoose.Schema(
   {
     assessment: { type: mongoose.Schema.Types.ObjectId, ref: "Assessment", required: true },
     student: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    marks: { type: Number, default: null, min: 0 }, // null = not entered yet
+    marks: { type: Number, default: null },   // null = not entered yet
     absent: { type: Boolean, default: false },
-    remarks: { type: String, default: "", trim: true },
+    remarks: { type: String, default: "" },
+    grace: { type: Number, default: 0, min: 0 }, // approved grace marks (final = marks + grace)
   },
   { timestamps: true }
 );

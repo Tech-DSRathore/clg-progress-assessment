@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { MENU } from "../menu";
 import WelcomePid from "./WelcomePid";
 import ProfileMenu from "./ProfileMenu";
+import NoticeBadge from "./NoticeBadge";
 
 export default function Layout() {
   const { user } = useAuth();
