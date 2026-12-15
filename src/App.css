@@ -705,3 +705,20 @@ td select, td input { width: auto; }
 
 .check-inline { flex-direction: row !important; align-items: center; gap: 8px; align-self: center; }
 .check-inline input { width: auto; }
+
+/* ===== Re-evaluation & Grace ===== */
+.req-rules { background: #f7faf7; border-left: 4px solid var(--brand); font-size: 14px; line-height: 1.7; }
+
+.req-card { margin-bottom: 14px; }
+.req-info { display: flex; flex-direction: column; gap: 8px; }
+.req-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.req-badges { display: flex; gap: 6px; }
+.req-marks { font-size: 14px; }
+.req-reason { background: #f7f7f7; padding: 10px 12px; border-left: 3px solid #ccc; white-space: pre-wrap; }
+
+.req-actions {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px;
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid #eee;
+}
+.req-actions label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; }
+.req-remark { flex: 1; min-width: 240px; }

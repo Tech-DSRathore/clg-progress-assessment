@@ -32,6 +32,9 @@ import Submissions from "./pages/faculty/Submissions";
 import Notes from "./pages/student/Notes";
 import SubmitWork from "./pages/student/SubmitWork";
 import Notices from "./pages/Notices";
+import ReevalGrace from "./pages/student/ReevalGrace";
+import Reevaluation from "./pages/faculty/Reevaluation";
+import GraceRequests from "./pages/hod/GraceRequests";
 
 // "/" sends each user to their own home: /admin, /hod, /faculty, /student, /parent
 function HomeRedirect() {
@@ -75,6 +78,10 @@ const PAGES = {
   "/faculty/notices": <Notices />,
   "/student/notices": <Notices />,
   "/parent/notices": <Notices />,
+  "/student/re-eval": <ReevalGrace />,
+  "/faculty/re-eval": <Reevaluation />,
+  "/hod/re-eval": <Reevaluation />,
+  "/hod/grace": <GraceRequests />,
 }
 
 // Turn the MENU into routes, each locked to its role
